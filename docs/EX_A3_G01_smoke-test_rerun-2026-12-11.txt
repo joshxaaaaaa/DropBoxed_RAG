@@ -1,0 +1,52 @@
+DropBoxed (Group 1) - CRUD smoke test (npm run test:smoke)
+RE-EXECUTED on 2026-12-11 for the COMP 018 final examination. This is NOT the original
+Activity 3 output; the original result is in A3_G01_Progress_Documentation.pdf (page 14)
+and README.md / requirements-check.md.
+Repository: github.com/joshxaaaaaa/GRP1_Dropboxed at commit 63a0065 (2026-11-07), unchanged.
+Environment: isolated throwaway PostgreSQL 19.0 server on 127.0.0.1:55441 (Windows 11),
+separate from any real database, with randomly generated passwords. Node.js v25.6.1.
+Steps run (README "How to run it"): npm install; psql -U postgres -f database/00_create_database.sql;
+.env and .env.setup filled in; npm run db:setup -- --sample; npm start (PORT=3055); npm run test:smoke -- --yes --out smoke.md
+Original documented result: 30 tests, 0 failed
+Result of this re-run:      30 tests, 0 failed.
+Note: the first db:setup run could not set dropboxed_app's password because this laptop has a
+system PGUSER variable, and Node's .env loader does not override existing variables. db:setup
+was re-run with PGUSER cleared (README says it is safe to run again).
+Passwords in this file are redacted.
+------------------------------------------------------------------------------------------
+Server: http://localhost:3055. Run at 2026-12-11T12:29:49.896Z.
+
+| # | Operation | Tables | Test | Result | Note |
+|---|---|---|---|---|---|
+| 1 | Retrieve | (connection) | GET /health reaches PostgreSQL | PASS |  |
+| 2 | Create | users | Resident registers | PASS |  |
+| 3 | Create (rejected) | users | Duplicate email is refused by uq_users_email | PASS |  |
+| 4 | Update | users | Resident edits profile | PASS |  |
+| 5 | Update | users | Resident changes password | PASS |  |
+| 6 | Create | locations, complaints, attachments | Resident files a complaint with a photo, in one transaction | PASS | complaint #59 |
+| 7 | Retrieve | attachments | Owner opens their photo | PASS |  |
+| 8 | Retrieve (rejected) | attachments | Anonymous visitor cannot open the photo | PASS |  |
+| 9 | Create | complaints | A repeat at the same address is flagged, not rejected (Business Rule 10) | PASS |  |
+| 10 | Retrieve | complaints + joins | Resident lists their complaints | PASS |  |
+| 11 | Retrieve | staff | Staff logs in | PASS |  |
+| 12 | Retrieve (rejected) | complaints | Resident cannot open the staff console | PASS |  |
+| 13 | Retrieve | complaints + joins, aggregates | Dashboard, filtered queue, residents and staff pages | PASS |  |
+| 14 | Create | complaint_assignments | Staff assigns a staff member | PASS |  |
+| 15 | Create | complaint_assignments | Repeat assignment is a no-op (uq_complaint_assignments_complaint_staff) | PASS |  |
+| 16 | Delete | complaint_assignments | Staff removes the assignment | PASS |  |
+| 17 | Update | complaints | Skipping a status is refused (Business Rule 5) | PASS |  |
+| 18 | Update + Create | complaints, status_logs, complaint_assignments | Pending to In Progress, logged and auto-assigned, in one transaction | PASS |  |
+| 19 | Update + Create | complaints, status_logs | In Progress to Resolved sets resolved_at | PASS |  |
+| 20 | Retrieve | status_logs | Resident sees the status history | PASS |  |
+| 21 | Update | complaints | Staff flags, then clears the flag | PASS |  |
+| 22 | Create | complaint_categories | Staff adds a category | PASS |  |
+| 23 | Update | complaint_categories | Staff renames the category | PASS |  |
+| 24 | Delete | complaint_categories | Staff removes the unused category | PASS |  |
+| 25 | Delete (rejected) | complaint_categories | A category in use is refused by fk_complaints_category | PASS |  |
+| 26 | Create | staff | Staff creates a staff account | PASS |  |
+| 27 | Update | staff | The new staff member changes their password | PASS |  |
+| 28 | Update | staff | Deactivated staff lose access at once (Business Rule 12) | PASS |  |
+| 29 | Update | users | Deactivated residents lose access at once (Business Rule 12) | PASS |  |
+| 30 | Retrieve | aggregates + joins | Reports page and CSV export | PASS |  |
+
+30 tests, 0 failed.

@@ -1,0 +1,6 @@
+ollama
+chromadb
+pypdf
+python-docx
+pandas
+openpyxl

@@ -1,0 +1,53 @@
+DropBoxed (Group 1) - Database setup (npm run db:setup)
+RE-EXECUTED on 2026-12-11 for the COMP 018 final examination. This is NOT the original
+Activity 3 output; the original result is in A3_G01_Progress_Documentation.pdf (page 14)
+and README.md / requirements-check.md.
+Repository: github.com/joshxaaaaaa/GRP1_Dropboxed at commit 63a0065 (2026-11-07), unchanged.
+Environment: isolated throwaway PostgreSQL 19.0 server on 127.0.0.1:55441 (Windows 11),
+separate from any real database, with randomly generated passwords. Node.js v25.6.1.
+Steps run (README "How to run it"): npm install; psql -U postgres -f database/00_create_database.sql;
+.env and .env.setup filled in; npm run db:setup -- --sample; (setup only)
+Original documented result: ends with Done.
+Result of this re-run:      Done. (second run sets all four login passwords)
+Note: the first db:setup run could not set dropboxed_app's password because this laptop has a
+system PGUSER variable, and Node's .env loader does not override existing variables. db:setup
+was re-run with PGUSER cleared (README says it is safe to run again).
+Passwords in this file are redacted.
+------------------------------------------------------------------------------------------
+## First run: npm run db:setup -- --sample
+CREATE DATABASE
+COMMENT
+
+> dropboxed@1.0.0 db:setup
+> node scripts/db-setup.js --sample
+
+Connecting to dropboxed_db on 127.0.0.1:55441
+  ran 01_schema.sql
+  ran 02_seed.sql
+  created staff account admin@dropboxed.local
+  loaded sample data: 5 staff, 10 residents, 58 complaints
+  sample accounts use the password "[REDACTED]"
+  ran 03_roles.sql
+  ran 04_privileges.sql
+  no password provided for dropboxed_app; it cannot log in until one is set
+  set password for dropboxed_dba
+  set password for dropboxed_report
+  set password for dropboxed_backup
+Done.
+
+## Second run (PGUSER cleared): npm run db:setup
+
+> dropboxed@1.0.0 db:setup
+> node scripts/db-setup.js
+
+Connecting to dropboxed_db on 127.0.0.1:55441
+  schema already exists (use --reset to recreate it)
+  ran 02_seed.sql
+  staff account admin@dropboxed.local already exists
+  ran 03_roles.sql
+  ran 04_privileges.sql
+  set password for dropboxed_app
+  set password for dropboxed_dba
+  set password for dropboxed_report
+  set password for dropboxed_backup
+Done.

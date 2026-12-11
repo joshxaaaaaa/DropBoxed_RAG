@@ -1,0 +1,10 @@
+A,YOUR GROUP,PROJECT YOU WORKED ON,ACTIVITY,RESULT,LINK / NOTES
+2026-10-22,G01,G01,3,Success,Link to your evidence. Short note on what went wrong.
+2026-11-06 00:00:00,G03,G01,3.0,Success,Application deployment and functionality successfully verified.
+2026-11-06 00:00:00,G02,G01,3.0,Success,System demo was working well
+,G11,G01,3.0,Success,
+,G06,G01,3.0,Success,Application successfully set up and tested.
+,G10,G01,3.0,Success,"Followed the README on PostgreSQL 18.6 and loaded the sample data. The app ran, and db:verify and test:smoke both passed with 0 failures."
+Group 5 Starts Here,G05,G01,3.0,Success,"setup and logins for both user and admin works, user complaints goes through admin side"
+Group 8 Starts Here,G08,G01,3.0,Success,"The system was successfully executed, and all major functionalities performed as expected."
+Group 4 starts here,G04,G01,3.0,Success,implemented the core database schema and configured the application without encountering any connection errors.
