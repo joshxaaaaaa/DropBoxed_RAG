@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Knowledge Agent · DropBoxed</title>
+  <meta name="description" content="COMP 018 Final Examination: local RAG agent for Group 1's DropBoxed project.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#question">Skip to question box</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#123f60" stroke="#2b6f99"/>
+        <path d="M16 6.5c-3.7 4.7-6.6 8.4-6.6 11.7a6.6 6.6 0 0 0 13.2 0c0-3.3-2.9-7-6.6-11.7z" fill="#7cc8f0"/>
+        <path d="M13 18.6a3.2 3.2 0 0 0 3 3.1" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <span>Drop<b>Boxed</b></span>
+      <span class="brand-tag">Knowledge Agent</span>
+    </a>
+    <div class="status" id="status" aria-live="polite">
+      <span class="pill" id="st-ollama"><i></i>Ollama</span>
+      <span class="pill" id="st-chat"><i></i><span>llama3.1:8b</span></span>
+      <span class="pill" id="st-embed"><i></i><span>nomic-embed-text</span></span>
+      <span class="pill pill-plain" id="st-chunks">– chunks</span>
+    </div>
+    <button class="icon-btn topbar-btn" id="btn-baseline" type="button" title="Settings and baseline configuration" aria-label="Open settings and baseline configuration">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="app">
+  <!-- ======================== corpus ======================== -->
+  <aside class="pane corpus" id="corpus" aria-label="Corpus">
+    <div class="pane-head">
+      <h2>Corpus <span class="count" id="corpus-count"></span></h2>
+      <p class="muted small">The <code>docs/</code> folder by prefix, plus a keyword search of every passage.</p>
+      <label class="sr-only" for="corpus-filter">Search file names and document text</label>
+      <input class="input" id="corpus-filter" type="search" placeholder='Search evidence, e.g. pg_restore G03 or "48 tests"' autocomplete="off">
+      <div class="layer-tabs" role="tablist" aria-label="Layer">
+        <button role="tab" aria-selected="true" data-layer="">All</button>
+        <button role="tab" aria-selected="false" data-layer="Required">Required</button>
+        <button role="tab" aria-selected="false" data-layer="Documented">Documented</button>
+        <button role="tab" aria-selected="false" data-layer="Executed">Executed</button>
+      </div>
+    </div>
+    <div class="pane-body" id="corpus-list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+  </aside>
+
+  <!-- ======================== chat ======================== -->
+  <main class="chat" id="main">
+    <div class="chat-head">
+      <div>
+        <h1>Ask your project</h1>
+        <p class="muted small">Show what you ran. Defend it. Answers come only from the indexed documents.</p>
+      </div>
+      <div class="chat-actions">
+        <div class="seg" role="radiogroup" aria-label="Pipeline">
+          <button role="radio" aria-checked="true" data-mode="agent" title="agent.py: tool-calling agent used in the exam">Agent</button>
+          <button role="radio" aria-checked="false" data-mode="rag" title="rag.py: plain retrieve-then-answer baseline check">Plain RAG</button>
+        </div>
+        <label class="fresh" title="Start every question with a clean conversation, like a fresh python agent.py. Recommended for the exam.">
+          <input type="checkbox" id="fresh" checked> Fresh context per question
+        </label>
+        <button class="btn btn-ghost" id="btn-new" type="button">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New chat
+        </button>
+      </div>
+    </div>
+
+    <div class="thread" id="thread" aria-live="polite">
+      <section class="empty" id="empty">
+        <div class="empty-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 4.5c-4.3 5.4-7.6 9.7-7.6 13.5a7.6 7.6 0 0 0 15.2 0c0-3.8-3.3-8.1-7.6-13.5z" fill="#7cc8f0"/><path d="M12.6 18.6a3.6 3.6 0 0 0 3.4 3.5" stroke="#0c3a5a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <h2>Type the instructor's question exactly as given</h2>
+        <p class="muted">The first answer stands, with no rephrasing. Each answer lists the passages it retrieved and checks which layers it cited.</p>
+        <div class="layer-legend">
+          <span class="tag tag-ref">REF_ Required</span>
+          <span class="tag tag-doc">A2_–FB_ Documented</span>
+          <span class="tag tag-ex">EX_ Executed</span>
+        </div>
+        <p class="small muted try-label">Practice questions</p>
+        <div class="suggestions" id="suggestions">
+          <button type="button">What did Activity 6 require, and how did we verify the restore for G02?</button>
+          <button type="button">What were the results of our DropBoxed smoke test and privilege test?</button>
+          <button type="button">What roles does DropBoxed define and what can the application role do?</button>
+          <button type="button">What did Activity 4 require for access control?</button>
+        </div>
+      </section>
+    </div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <label class="sr-only" for="question">Question</label>
+      <div class="composer-box">
+        <textarea id="question" rows="1" placeholder="Ask about Activity 2 to the Midterm…" maxlength="2000"></textarea>
+        <button class="btn btn-primary send" id="send" type="submit" aria-label="Ask">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="composer-hint muted"><kbd>Enter</kbd> to ask · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line · runs fully offline on this laptop</p>
+    </form>
+  </main>
+
+  <!-- ======================== sources ======================== -->
+  <aside class="pane sources" id="sources" aria-label="Retrieved sources">
+    <div class="pane-head">
+      <h2>Sources</h2>
+      <p class="muted small" id="sources-sub">Retrieved passages for the selected answer.</p>
+    </div>
+    <div class="pane-body" id="sources-list">
+      <div class="sources-empty muted small">Ask a question to see which <code>[file:chunk]</code> passages the agent retrieved.</div>
+    </div>
+  </aside>
+</div>
+
+<!-- viewer -->
+<dialog class="modal" id="viewer" aria-labelledby="viewer-title">
+  <div class="modal-head">
+    <div>
+      <span class="tag" id="viewer-tag"></span>
+      <h2 id="viewer-title"></h2>
+    </div>
+    <div class="modal-actions">
+      <a class="btn btn-ghost btn-sm" id="viewer-open" target="_blank" rel="noopener">Open file</a>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="modal-body" id="viewer-body"></div>
+</dialog>
+
+<dialog class="modal modal-sm" id="baseline" aria-labelledby="baseline-title">
+  <div class="modal-head">
+    <h2 id="baseline-title">Settings and baseline configuration</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Close">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="baseline-body"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>
